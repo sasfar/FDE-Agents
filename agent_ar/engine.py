@@ -261,6 +261,14 @@ class AgentRuntimeAgent:
         for event in self.stream_query(message=message, user_id=user_id, session_id=session_id, **kwargs):
             yield event
 
+    def register_operations(self) -> Dict[str, List[str]]:
+        """Expose query, stream_query, and Gemini Enterprise streaming_agent_run_with_events."""
+        return {
+            "": ["query"],
+            "stream": ["stream_query", "streaming_agent_run_with_events"],
+            "async_stream": ["async_stream_query"],
+        }
+
     def streaming_agent_run_with_events(self, request_json: str):
         """Gemini Enterprise AdkApp streaming entrypoint accepting serialized request_json."""
         import json as _json
