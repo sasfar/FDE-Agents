@@ -211,6 +211,56 @@ class AgentRuntimeAgent:
             "body": body,
         }
 
+    def stream_query(
+        self,
+        message: Any = "",
+        user_id: str = "asfar",
+        session_id: Optional[str] = None,
+        **kwargs: Any,
+    ):
+        """ADK-compatible streaming query entrypoint for Gemini Enterprise."""
+        if isinstance(message, dict):
+            parts = message.get("parts") or []
+            text_prompt = " ".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
+        else:
+            text_prompt = str(message or kwargs.get("prompt") or kwargs.get("input") or "").strip()
+
+        uid = "asfar" if str(user_id).lower().startswith("asfar.shah@") else str(user_id or "asfar")
+        low = text_prompt.lower()
+
+        if any(k in low for k in ("github", "repo", "whoami")):
+            tool = "gh_list_my_repos" if "repo" in low else "gh_whoami"
+            mcp_res = self.call_mcp(tool_name=tool, user_id=uid)
+            if mcp_res.get("outcome") == "CONSENT_REQUIRED":
+                reply = (
+                    f"GitHub 3LO consent is required for user `{uid}`. "
+                    f"Authorize here: {mcp_res.get('authorize_url')}"
+                )
+            elif mcp_res.get("outcome") == "ALLOWED":
+                import json as _json
+                reply = f"Live Railway MCP (`{tool}`) result for `{uid}`:\n```json\n{_json.dumps(mcp_res.get('body'), indent=2)[:3000]}\n```"
+            else:
+                reply = f"MCP call outcome: {mcp_res}"
+        else:
+            res = self.query(prompt=text_prompt, grounding_mode="memory_bank", user_id=uid)
+            reply = res.get("response", str(res))
+
+        yield {
+            "content": {"parts": [{"text": reply}], "role": "model"},
+            "author": "test-agent-ar",
+        }
+
+    async def async_stream_query(
+        self,
+        message: Any = "",
+        user_id: str = "asfar",
+        session_id: Optional[str] = None,
+        **kwargs: Any,
+    ):
+        """Async ADK-compatible streaming entrypoint for Gemini Enterprise."""
+        for event in self.stream_query(message=message, user_id=user_id, session_id=session_id, **kwargs):
+            yield event
+
 if __name__ == "__main__":
     # Local verification
     print("Testing AgentRuntimeAgent locally...")
