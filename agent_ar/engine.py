@@ -261,6 +261,17 @@ class AgentRuntimeAgent:
         for event in self.stream_query(message=message, user_id=user_id, session_id=session_id, **kwargs):
             yield event
 
+    def streaming_agent_run_with_events(self, request_json: str):
+        """Gemini Enterprise AdkApp streaming entrypoint accepting serialized request_json."""
+        import json as _json
+
+        payload = _json.loads(request_json) if isinstance(request_json, str) else (request_json or {})
+        user_id = str(payload.get("user_id") or "asfar")
+        session_id = payload.get("session_id")
+        message = payload.get("message") or ""
+        for event in self.stream_query(message=message, user_id=user_id, session_id=session_id):
+            yield event
+
 if __name__ == "__main__":
     # Local verification
     print("Testing AgentRuntimeAgent locally...")
