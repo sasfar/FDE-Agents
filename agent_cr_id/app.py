@@ -87,7 +87,7 @@ except Exception as exc:
 
 app = FastAPI(title=f"Agent Identity Security Lab ({AGENT_NAME})", version="2.0.0")
 
-PUBLIC_AUTH_EXEMPT_PATHS = {"/health", "/oauth/callback", "/favicon.ico", "/.well-known/agent.json"}
+PUBLIC_AUTH_EXEMPT_PATHS = {"/health", "/oauth/callback", "/favicon.ico", "/.well-known/agent.json", "/a2a"}
 
 
 @app.middleware("http")
