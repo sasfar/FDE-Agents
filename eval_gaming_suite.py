@@ -25,7 +25,7 @@ from vertexai.preview import reasoning_engines
 
 PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT", "geagent-sasfar-ooc")
 LOCATION = os.getenv("GOOGLE_CLOUD_REGION", "us-central1")
-CRM_AGENT_URL = os.getenv("CRM_AGENT_URL", "http://35.209.113.245")
+CRM_AGENT_URL = os.getenv("CRM_AGENT_URL", "https://crm-agent-id-172882039333.us-central1.run.app")
 AR_RESOURCE = open("ar_resource_name.txt", "r", encoding="utf-8").read().strip()
 DATASET_PATH = os.getenv("EVAL_DATASET_PATH", "datasets/gaming_eval_dataset.jsonl")
 KB_PATH = os.getenv("EVAL_KB_PATH", "datasets/gaming_market_kb.md")
@@ -115,10 +115,11 @@ def judge_response(
 
 
 _CALLER_TOKEN = ""
+_ID_TOKEN = ""
 
 
 def _get_caller_headers() -> Dict[str, str]:
-    global _CALLER_TOKEN
+    global _CALLER_TOKEN, _ID_TOKEN
     if not _CALLER_TOKEN:
         _CALLER_TOKEN = os.getenv("AGENT_CALLER_TOKEN", "").strip()
         if not _CALLER_TOKEN:
@@ -131,7 +132,18 @@ def _get_caller_headers() -> Dict[str, str]:
                 _CALLER_TOKEN = next((e.get("value", "") for e in envs if e.get("name") == "AGENT_CALLER_TOKEN"), "")
             except Exception:
                 _CALLER_TOKEN = ""
-    return {"X-Agent-Auth": _CALLER_TOKEN} if _CALLER_TOKEN else {}
+    headers: Dict[str, str] = {}
+    if _CALLER_TOKEN:
+        headers["X-Agent-Auth"] = _CALLER_TOKEN
+    if CRM_AGENT_URL.startswith("https://"):
+        if not _ID_TOKEN:
+            try:
+                _ID_TOKEN = subprocess.check_output(["gcloud", "auth", "print-identity-token"], text=True).strip()
+            except Exception:
+                _ID_TOKEN = ""
+        if _ID_TOKEN:
+            headers["Authorization"] = f"Bearer {_ID_TOKEN}"
+    return headers
 
 
 def eval_cloud_run_config(

@@ -103,7 +103,7 @@ async def enforce_caller_authn(request: Request, call_next):
     auth_hdr = request.headers.get("authorization", "")
     bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
     agent_hdr = request.headers.get("x-agent-auth", "").strip()
-    candidate = bearer or agent_hdr
+    candidate = agent_hdr or bearer
 
     if request.url.path == "/a2a" and bearer.startswith("eyJ") and bearer.count(".") == 2:
         return await call_next(request)
