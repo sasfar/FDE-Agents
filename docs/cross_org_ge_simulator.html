@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDE-Agents — Cross-Org Gemini Enterprise Simulator (Failures, Fixes &amp; Passing Flows)</title>
+<style>
+  :root {
+    --bg: #faf9f5; --panel: #ffffff; --text: #1f1e1d; --muted: #6b6a65; --line: #d8d6cc; --soft: #F1EFE8;
+    --gray: #888780; --purple: #534AB7; --amber: #BA7517; --coral: #D85A30; --teal: #1D9E75; --blue: #378ADD; --red: #E24B4A; --green: #3B6D11;
+    --zone-org-a: #EEF4FF; --zone-org-b: #EEEDFE; --zone-ext: #F1EFE8; --hl: #fff6e5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1f1e1d; --panel: #2a2927; --text: #ecebe6; --muted: #a3a29b; --line: #44433f; --soft: #383733;
+      --gray: #b4b2a9; --purple: #AFA9EC; --amber: #EF9F27; --coral: #F0997B; --teal: #5DCAA5; --blue: #85B7EB; --red: #F09595; --green: #97C459;
+      --zone-org-a: #1f2b3d; --zone-org-b: #2d2a4a; --zone-ext: #2f2e2b; --hl: #3a3226;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 16px 22px 6px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 22px 8px; align-items: center; }
+  .presets span.t { font-size: 12px; color: var(--muted); margin-right: 4px; font-weight: 600; }
+  .presets button { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+  .presets button:hover { border-color: var(--purple); }
+  .presets button.pass { border-left: 3px solid var(--teal); }
+  .presets button.fix { border-left: 3px solid var(--red); }
+  .presets button.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .bar.sticky { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+  button { font: inherit; font-size: 13px; padding: 7px 13px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .speed { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .grow { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 14px; padding: 14px 22px 32px; }
+  @media (max-width: 1220px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .outcome { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 10px; min-height: 34px; flex-wrap: wrap; }
+  .pill { font-size: 12.5px; font-weight: 600; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .pill.ok { color: var(--green); border-color: var(--green); }
+  .pill.warn { color: var(--amber); border-color: var(--amber); }
+  .pill.bad { color: var(--red); border-color: var(--red); }
+  .scenario { color: var(--muted); font-size: 13px; }
+  svg text { font-family: inherit; }
+  .side { display: flex; flex-direction: column; gap: 12px; }
+  .step-num { font-size: 12px; color: var(--muted); }
+  .step-title { font-size: 16.5px; font-weight: 600; margin: 2px 0 6px; }
+  .step-detail { font-size: 13px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; background: var(--soft); padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+  .carry { display: inline-block; margin-top: 8px; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid; }
+  .note { margin-top: 10px; font-size: 12px; line-height: 1.55; background: var(--hl); border-left: 3px solid var(--amber); padding: 7px 9px; }
+  h3 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  td, th { padding: 4px 4px; border-top: 1px solid var(--line); vertical-align: top; text-align: left; }
+  th { font-weight: 600; color: var(--muted); border-top: none; }
+  .log { list-style: none; margin: 0; padding: 0; font-size: 12px; max-height: 260px; overflow: auto; }
+  .log li { display: flex; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+  .log li:hover { background: var(--soft); }
+  .log li.cur { background: var(--zone-org-b); font-weight: 500; }
+  .log li.done { color: var(--muted); }
+  .log li.deny { color: var(--red); }
+  .log .n { min-width: 20px; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 22px; border-top: 3px solid; display: inline-block; }
+  .kbd { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FDE-Agents — Cross-Org Gemini Enterprise Simulator (Failures, Fixes &amp; Passing Flows)</h1>
+  <div class="sub">Contrasts <b>Org A (<code>sadasystems.com</code> / <code>sada-genai-preview</code>)</b> hosting the licensed Gemini Enterprise UI + Google Workspace with <b>Org B (<code>geagent-sasfar-ooc</code>)</b> hosting Agent Engine (<code>test-agent-ar</code>), Cloud Run A2A (<code>crm-agent-id</code>), Auth Broker, and Cloud Agent Registry (<code>railway-gh-mcp</code>). Includes every real failure we hit and the exact fix that resolved it.</div>
+</header>
+
+<div class="presets" id="presets"><span class="t">Choose Flow or Failure→Fix:</span></div>
+
+<div class="bar sticky">
+  <button class="primary" onclick="runCurrent()">Replay</button>
+  <button id="play" onclick="togglePlay()">Pause</button>
+  <button onclick="prev()">Back</button>
+  <button onclick="next()">Next</button>
+  <label class="speed">Speed <input type="range" id="speed" min="0.5" max="3" step="0.25" value="1"><span id="speedv">1x</span></label>
+  <span class="grow"></span>
+  <span class="scenario" id="progress">Ready</span>
+</div>
+
+<main>
+  <section>
+    <div class="card">
+      <div class="outcome"><span class="pill" id="outcome">Idle</span><span class="scenario" id="scenarioText">Select any passing flow or failure→fix scenario above.</span></div>
+      <svg id="map" viewBox="0 0 1260 660" width="100%" role="img" aria-label="Cross-Org Gemini Enterprise Simulator"></svg>
+      <div class="legend">
+        <span><i class="sw" style="border-color:var(--gray)"></i>Request / User Turn</span>
+        <span><i class="sw" style="border-color:var(--purple)"></i>Cross-Org IAM / SPIFFE</span>
+        <span><i class="sw" style="border-color:var(--amber)"></i>Protocol / Schema Fix</span>
+        <span><i class="sw" style="border-color:var(--teal)"></i>3LO Token / Passing Step</span>
+        <span><i class="sw" style="border-color:var(--blue)"></i>Grounded Response</span>
+        <span><i class="sw" style="border-color:var(--red)"></i>Failed Attempt (400 / 401 / 403)</span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card" aria-live="polite">
+      <div class="step-num" id="stepNum">Waiting</div>
+      <div class="step-title" id="stepTitle">Ready</div>
+      <div class="step-detail" id="stepDetail">Step-by-step trace of cross-org identity, A2A, ReasoningEngine methods, and Workspace federation.</div>
+      <div id="stepCarry"></div>
+      <div id="stepNote"></div>
+    </div>
+
+    <div class="card">
+      <h3>Key Cross-Org Requirements &amp; Fixes</h3>
+      <table>
+        <thead><tr><th>Flavor / Layer</th><th>Requirement / Fix</th></tr></thead>
+        <tbody>
+          <tr><td><b>GE Region</b></td><td>Use <code>us</code> (<code>global</code> blocked by org policy)</td></tr>
+          <tr><td><b>Workspace</b></td><td>Sign in as <code>@sada.com</code> + <code>roles/discoveryengine.admin</code></td></tr>
+          <tr><td><b>Agent Engine</b></td><td><code>aiplatform.user</code> + <code>register_operations()</code> + <code>{"events":[...]}</code></td></tr>
+          <tr><td><b>Cloud Run A2A</b></td><td><code>protocolVersion: "0.3.0"</code> + <code>roles/run.invoker</code> + exempt <code>/a2a</code></td></tr>
+          <tr><td><b>MCP Registry</b></td><td>Recreate <code>railway-gh-mcp</code> with <code>TOOL_SPEC</code> (6 tools)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Steps in This Run</h3>
+      <ul class="log" id="log"></ul>
+      <div class="kbd">Click any step to jump. Keyboard: Space pauses/plays, Left/Right arrows step.</div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const NODES = {
+  USER:      { x: 105,  y: 230, name: 'Browser User', sub: '@sada.com vs @insight.com' },
+  GE_APP:    { x: 345,  y: 230, name: 'Gemini Enterprise App', sub: 'fde-agents-cross-org-ge (us)' },
+  GE_SA:     { x: 345,  y: 385, name: 'GE Service Agent', sub: 'service-944613841360@gcp-sa' },
+  WORKSPACE: { x: 345,  y: 545, name: 'Google Workspace', sub: 'Drive, Gmail, Calendar (ACTIVE)' },
+
+  AR:        { x: 675,  y: 165, name: 'Agent Engine: test-agent-ar', sub: '8894320367376531456 (ADK)' },
+  MEM:       { x: 915,  y: 115, name: 'Vertex Memory Bank', sub: 'Scoped user_id (477.9ms)' },
+  BROKER:    { x: 915,  y: 230, name: 'GCP Auth Broker', sub: 'github-3lo + gh-mcp-token' },
+  CR_ID:     { x: 675,  y: 385, name: 'Cloud Run: crm-agent-id', sub: 'rev 00015-9tr (A2A + RAG)' },
+  REGISTRY:  { x: 675,  y: 545, name: 'Cloud Agent Registry', sub: 'railway-gh-mcp (TOOL_SPEC)' },
+  GEMINI:    { x: 915,  y: 385, name: 'Gemini API', sub: 'Regex RAG (5.000 Grounded)' },
+
+  RAILWAY:   { x: 1145, y: 230, name: 'Railway MCP Server', sub: 'gh-mcp-server (6 tools)' },
+  GH_API:    { x: 1145, y: 410, name: 'GitHub REST API', sub: 'api.github.com (sasfar)' },
+};
+
+const NW = 180, NH = 56;
+const WAYPOINTS = {
+  'GE_SA|AR':       [[500, 385], [500, 165]],
+  'AR|GE_SA':       [[500, 165], [500, 385]],
+  'GE_APP|CR_ID':   [[515, 230], [515, 385]],
+  'CR_ID|GE_APP':   [[515, 385], [515, 230]],
+  'AR|RAILWAY':     [[800, 165], [800, 290], [1030, 290], [1030, 230]],
+  'RAILWAY|AR':     [[1030, 230], [1030, 290], [800, 290], [800, 165]],
+};
+const STATIC_EDGES = [
+  ['USER','GE_APP'],['GE_APP','GE_SA'],['GE_APP','WORKSPACE'],['GE_SA','AR'],['GE_SA','CR_ID'],
+  ['GE_APP','CR_ID'],['AR','MEM'],['AR','BROKER'],['AR','RAILWAY'],['CR_ID','GEMINI'],['CR_ID','BROKER'],
+  ['RAILWAY','GH_API'],['REGISTRY','RAILWAY']
+];
+const COLORS = { req: 'var(--gray)', id: 'var(--purple)', fix: 'var(--amber)', token: 'var(--teal)', data: 'var(--blue)', deny: 'var(--red)' };
+
+const SCENARIOS = [
+  {
+    id: 'pass_ar', cls: 'pass',
+    name: 'PASS: Cross-Org Agent Engine (test-agent-ar → Railway MCP)',
+    outcome: ['PASSED (Cross-Org Flow)', 'ok', 'sada-genai-preview GE Web App called geagent-sasfar-ooc test-agent-ar → Railway MCP → GitHub (sasfar, 42 repos).'],
+    steps: [
+      { f: 'USER', t: 'GE_APP', kind: 'req', label: 'Who am I on GitHub?', carry: 'asfar.shah@sada.com',
+        title: 'User asks Test Agent AR in GE Web App',
+        detail: 'User opens <code>fde-agents-cross-org-ge</code> in <code>sada-genai-preview</code> (<code>us</code>) and invokes <code>test-agent-ar</code>.' },
+      { f: 'GE_APP', t: 'GE_SA', kind: 'id', label: 'Invoke via GE Service Agent', carry: 'service-944613841360',
+        title: 'Discovery Engine delegates to its Service Agent',
+        detail: '<code>sada-genai-preview</code> uses <code>service-944613841360@gcp-sa-discoveryengine.iam.gserviceaccount.com</code>.' },
+      { f: 'GE_SA', t: 'AR', kind: 'id', label: 'streaming_agent_run_with_events', carry: 'roles/aiplatform.user (Cross-Org)',
+        title: 'Cross-org call to geagent-sasfar-ooc Agent Engine',
+        detail: 'Cross-org IAM <code>roles/aiplatform.user</code> authorizes the call to <code>8894320367376531456</code>.' },
+      { f: 'AR', t: 'BROKER', kind: 'id', label: 'SPIFFE RuntimeIdentity', carry: 'github-3lo + gh-mcp-token',
+        title: 'test-agent-ar fetches vaulted tokens from Auth Broker',
+        detail: 'Fresh <code>AuthProviderCredentialsServiceClient()</code> retrieves <code>gh-mcp-token</code> and <code>asfar</code>\'s <code>github-3lo</code> token.' },
+      { f: 'AR', t: 'RAILWAY', kind: 'token', label: 'MCP gh_whoami', carry: 'Bearer + X-GitHub-Token',
+        title: 'test-agent-ar invokes Railway gh-mcp-server',
+        detail: 'Executes <code>gh_whoami</code> against Railway.' },
+      { f: 'RAILWAY', t: 'GH_API', kind: 'token', label: 'GET /user', carry: 'gho_... (sasfar)',
+        title: 'Railway queries live GitHub REST API',
+        detail: 'Returns <code>sasfar</code> (<code>42</code> public, <code>6</code> private repos).' },
+      { f: 'RAILWAY', t: 'AR', kind: 'data', label: 'Live GitHub JSON', title: 'Result returns to test-agent-ar', detail: '' },
+      { f: 'AR', t: 'GE_SA', kind: 'data', label: '{"events":[...], "session_id"}', carry: '_StreamingRunResponse',
+        title: 'test-agent-ar streams _StreamingRunResponse envelope',
+        detail: 'Wrapped in <code>{"events": [{"id","invocation_id","author","content","timestamp"}], "session_id": ...}</code> so GE parses it cleanly.' },
+      { f: 'GE_APP', t: 'USER', kind: 'data', label: 'sasfar (42 repos)', carry: 'Cross-Org PASS',
+        title: 'GE Web App renders live GitHub profile',
+        detail: 'Full cross-org flow verified end to end.' }
+    ]
+  },
+  {
+    id: 'pass_a2a', cls: 'pass',
+    name: 'PASS: Cross-Org Cloud Run A2A (crm-agent-id → RAG $4.15B)',
+    outcome: ['PASSED (Cross-Org A2A)', 'ok', 'GE called crm-agent-id-a2a via Cloud Run IAM OIDC and returned $4.15B / $1.155B from regex RAG.'],
+    steps: [
+      { f: 'USER', t: 'GE_APP', kind: 'req', label: 'GTA 6 Base Case Revenue?', carry: 'asfar.shah@sada.com',
+        title: 'User asks CRM & GTA 6 RAG Agent in GE Web App',
+        detail: 'Invokes <code>crm-agent-id-a2a</code> registered via <code>a2aAgentDefinition</code>.' },
+      { f: 'GE_APP', t: 'CR_ID', kind: 'id', label: 'POST /a2a (OIDC IAM)', carry: 'roles/run.invoker (protocol 0.3.0)',
+        title: 'GE sends A2A message/send over HTTPS with OIDC IAM',
+        detail: 'Cloud Run IAM verifies <code>service-944613841360@gcp-sa-discoveryengine...</code> before forwarding to FastAPI <code>/a2a</code>.' },
+      { f: 'CR_ID', t: 'BROKER', kind: 'id', label: 'SPIFFE AGENT_IDENTITY', carry: 'gemini-api-key',
+        title: 'Cloud Run fetches vaulted Gemini key', detail: 'Zero secrets in env/code.' },
+      { f: 'CR_ID', t: 'GEMINI', kind: 'fix', label: 'Regex RAG + generateContent', carry: '5.000 Groundedness',
+        title: 'Regex RAG injects Base Case chunks from gaming_market_kb.md',
+        detail: 'Returns <b>$4.15B</b> gross revenue and <b>$1.155B</b> net operating profit.' },
+      { f: 'CR_ID', t: 'GE_APP', kind: 'data', label: 'A2A Task (completed)', carry: 'JSON-RPC 2.0 artifacts',
+        title: 'Cloud Run returns completed A2A Task', detail: '' },
+      { f: 'GE_APP', t: 'USER', kind: 'data', label: '$4.15B / $1.155B', carry: 'Cross-Org A2A PASS',
+        title: 'GE Web App displays grounded GTA 6 answer', detail: '' }
+    ]
+  },
+  {
+    id: 'pass_ws', cls: 'pass',
+    name: 'PASS: Google Workspace Drive/Gmail/Cal (@sada.com)',
+    outcome: ['PASSED (Workspace)', 'ok', 'Signed in as asfar.shah@sada.com, GE queried ACTIVE sadasystems.com Drive, Gmail, and Calendar connectors.'],
+    steps: [
+      { f: 'USER', t: 'GE_APP', kind: 'req', label: 'Search Drive / Calendar', carry: 'asfar.shah@sada.com',
+        title: 'User queries Workspace in GE Web App',
+        detail: 'Signed in as <code>asfar.shah@sada.com</code> (matches <code>sadasystems.com</code> Workspace tenant).' },
+      { f: 'GE_APP', t: 'WORKSPACE', kind: 'token', label: 'Federated Workspace Query', carry: '3 ACTIVE dataStores',
+        title: 'GE queries Drive (Actions), Gmail, and Calendar',
+        detail: 'All 3 dataConnectors in <code>sada-genai-preview</code> are <code>ACTIVE</code>.' },
+      { f: 'WORKSPACE', t: 'GE_APP', kind: 'data', label: 'Live Drive/Cal items', title: 'Workspace returns live results', detail: '' },
+      { f: 'GE_APP', t: 'USER', kind: 'data', label: 'Grounded Workspace answer', carry: 'Workspace PASS', title: 'User sees Workspace results in chat', detail: '' }
+    ]
+  },
+  {
+    id: 'fix_ae_method', cls: 'fix',
+    name: 'FAIL→FIX: Agent Engine Method (register_operations)',
+    outcome: ['FIXED (register_operations)', 'ok', '400 NOT_FOUND resolved by adding streaming_agent_run_with_events + register_operations().'],
+    steps: [
+      { f: 'GE_SA', t: 'AR', kind: 'deny', label: '400 NOT_FOUND', carry: 'Before Fix',
+        title: 'FAILED: streaming_agent_run_with_events not found',
+        detail: 'GE called <code>streaming_agent_run_with_events</code>, but <code>ReasoningEngine</code> only exposed default <code>["query", "stream_query"]</code> because <code>register_operations()</code> was missing.' },
+      { f: 'AR', t: 'AR', kind: 'fix', label: 'Add register_operations()', carry: 'Commit 5c432d4',
+        title: 'FIX: Define register_operations() + streaming_agent_run_with_events',
+        detail: 'Added <code>"stream": ["stream_query", "streaming_agent_run_with_events"]</code> to <code>AgentRuntimeAgent.register_operations()</code> and redeployed <code>8894320367376531456</code>.' },
+      { f: 'GE_SA', t: 'AR', kind: 'token', label: 'Method Found (200)', carry: 'After Fix',
+        title: 'VERIFIED: GE invokes streaming_agent_run_with_events', detail: '' }
+    ]
+  },
+  {
+    id: 'fix_ae_env', cls: 'fix',
+    name: 'FAIL→FIX: Stream Envelope (_StreamingRunResponse)',
+    outcome: ['FIXED (_StreamingRunResponse)', 'ok', '400 "stream closed cleanly without producing any events" resolved by wrapping output in {"events":[...]}.'],
+    steps: [
+      { f: 'AR', t: 'GE_SA', kind: 'deny', label: '400: 0 events parsed', carry: 'Before Fix',
+        title: 'FAILED: Stream closed cleanly without producing any events',
+        detail: 'Yielding a bare <code>{"content": ...}</code> dict caused GE\'s <code>AdkApp</code> client to ignore the chunk because it expects <code>{"events": [...], "session_id": ...}</code>.' },
+      { f: 'AR', t: 'AR', kind: 'fix', label: 'Wrap in {"events":[...]}', carry: 'Commit 1ba20fc',
+        title: 'FIX: Yield _StreamingRunResponse envelope',
+        detail: 'Wrapped each yielded event with <code>id</code>, <code>invocation_id</code>, <code>author</code>, <code>content</code>, <code>timestamp</code> inside <code>{"events": [...], "session_id": ...}</code>.' },
+      { f: 'AR', t: 'GE_SA', kind: 'data', label: 'Events parsed cleanly', carry: 'After Fix',
+        title: 'VERIFIED: GE Web App displays Agent Engine response', detail: '' }
+    ]
+  },
+  {
+    id: 'fix_a2a_proto', cls: 'fix',
+    name: 'FAIL→FIX: A2A Card (protocolVersion: 0.3.0)',
+    outcome: ['FIXED (protocolVersion 0.3.0)', 'ok', '400 INVALID_ARGUMENT resolved by adding "protocolVersion": "0.3.0" to /.well-known/agent.json.'],
+    steps: [
+      { f: 'GE_APP', t: 'CR_ID', kind: 'deny', label: '400: missing protocolVersion', carry: 'Before Fix',
+        title: 'FAILED: JSON agent card format is invalid',
+        detail: 'Discovery Engine rejected <code>a2aAgentDefinition</code> because <code>required property \'protocolVersion\' not found</code>.' },
+      { f: 'CR_ID', t: 'CR_ID', kind: 'fix', label: 'Add protocolVersion: 0.3.0', carry: 'rev 00014-jgb',
+        title: 'FIX: Added "protocolVersion": "0.3.0" to AgentCard',
+        detail: 'Updated <code>/.well-known/agent.json</code> in <code>agent_cr_id/app.py</code> and redeployed.' },
+      { f: 'GE_APP', t: 'CR_ID', kind: 'token', label: 'crm-agent-id-a2a ENABLED', carry: 'After Fix',
+        title: 'VERIFIED: A2A Agent registered in GE Gallery', detail: '' }
+    ]
+  },
+  {
+    id: 'fix_a2a_401', cls: 'fix',
+    name: 'FAIL→FIX: Cloud Run /a2a 401 (IAM OIDC vs X-Agent-Auth)',
+    outcome: ['FIXED (/a2a Cloud Run IAM)', 'ok', '401 Unauthorized resolved by exempting /a2a from AGENT_CALLER_TOKEN while keeping Cloud Run IAM + /query 401.'],
+    steps: [
+      { f: 'GE_APP', t: 'CR_ID', kind: 'deny', label: '401 Unauthorized on /a2a', carry: 'Before Fix',
+        title: 'FAILED: enforce_caller_authn returned 401 on /a2a',
+        detail: 'Cloud Run IAM verified GE\'s OIDC token and stripped/handled it before forwarding to FastAPI, so <code>enforce_caller_authn</code> saw no <code>AGENT_CALLER_TOKEN</code> and returned <code>401</code>.' },
+      { f: 'CR_ID', t: 'CR_ID', kind: 'fix', label: 'Exempt /a2a (Keep IAM)', carry: 'Commit 04e1b40',
+        title: 'FIX: Add /a2a to PUBLIC_AUTH_EXEMPT_PATHS',
+        detail: 'Cloud Run IAM (<code>roles/run.invoker</code> for <code>service-944613841360</code> only) secures <code>/a2a</code>, while <code>/query</code> and <code>/api/*</code> still enforce <code>AGENT_CALLER_TOKEN</code> (<code>SEC-11</code>).' },
+      { f: 'GE_APP', t: 'CR_ID', kind: 'data', label: '200 OK (A2A Task)', carry: 'After Fix',
+        title: 'VERIFIED: GE receives 200 OK from /a2a', detail: '' }
+    ]
+  },
+  {
+    id: 'fix_ws_auth', cls: 'fix',
+    name: 'FAIL→FIX: Workspace Domain & Console IAM',
+    outcome: ['FIXED (@sada.com + admin)', 'ok', 'Drive Connection Required & retrieveRequestedAgents 403 resolved by using @sada.com + roles/discoveryengine.admin.'],
+    steps: [
+      { f: 'USER', t: 'WORKSPACE', kind: 'deny', label: 'Connection Required (@insight.com)', carry: 'Before Fix',
+        title: 'FAILED: @insight.com cannot federate sadasystems.com Drive',
+        detail: '<code>sada-genai-preview</code> Workspace connectors belong to <code>sadasystems.com</code>, and <code>roles/discoveryengine.editor</code> also hit <code>retrieveRequestedAgents</code> 403.' },
+      { f: 'USER', t: 'GE_APP', kind: 'fix', label: 'Grant admin to @sada.com', carry: 'roles/discoveryengine.admin',
+        title: 'FIX: Grant discoveryengine.admin to asfar.shah@sada.com',
+        detail: 'Signed into GE Web App as <code>asfar.shah@sada.com</code>.' },
+      { f: 'GE_APP', t: 'WORKSPACE', kind: 'token', label: 'Workspace Connected', carry: 'After Fix',
+        title: 'VERIFIED: Drive, Gmail & Calendar return live data', detail: '' }
+    ]
+  },
+  {
+    id: 'fix_mcp_tools', cls: 'fix',
+    name: 'FAIL→FIX: Agent Registry Tools (NO_SPEC → TOOL_SPEC)',
+    outcome: ['FIXED (6 GitHub Tools)', 'ok', 'Recreated railway-gh-mcp with --mcp-server-spec-type=tool-spec so all 6 tools appear in Agent Registry.'],
+    steps: [
+      { f: 'REGISTRY', t: 'RAILWAY', kind: 'deny', label: 'NO_SPEC (0 tools shown)', carry: 'Before Fix',
+        title: 'FAILED: Agent Registry Tools tab was empty',
+        detail: '<code>railway-gh-mcp</code> was created with <code>NO_SPEC</code>, and Bearer auth blocks unauthenticated <code>tools/list</code> scraping. In-place update also disallows changing spec type.' },
+      { f: 'REGISTRY', t: 'REGISTRY', kind: 'fix', label: 'Recreate w/ TOOL_SPEC', carry: 'Commit d32692c',
+        title: 'FIX: Delete & recreate with railway-gh-mcp-tools.json',
+        detail: 'Registered all 6 tools (<code>gh_whoami</code>, <code>gh_list_my_repos</code>, <code>gh_list_issues</code>, <code>gh_get_pr</code>, <code>gh_create_issue</code>, <code>gh_get_poisoned_issue</code>).' },
+      { f: 'REGISTRY', t: 'RAILWAY', kind: 'token', label: '6 Tools Discoverable', carry: 'After Fix',
+        title: 'VERIFIED: All 6 tools visible in Agent Registry', detail: '' }
+    ]
+  }
+];
+
+let steps = [], outcome = null, cur = -1, playing = false, animTok = 0, dwell = null, activePreset = null;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] !== undefined && attrs[k] !== '') e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function route(a, b) {
+  const pts = [NODES[a], NODES[b]].map(n => [n.x, n.y]);
+  const w = WAYPOINTS[`${a}|${b}`];
+  if (w) pts.splice(1, 0, ...w);
+  const off = 4, segs = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const L = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L * off, ny = (x2 - x1) / L * off;
+    segs.push([x1 + nx, y1 + ny, x2 + nx, y2 + ny, L]);
+  }
+  return segs;
+}
+function pointAt(segs, frac) {
+  const total = segs.reduce((s, g) => s + g[4], 0);
+  let d = total * frac;
+  for (const g of segs) {
+    if (d <= g[4]) { const k = d / g[4]; return [g[0] + (g[2] - g[0]) * k, g[1] + (g[3] - g[1]) * k]; }
+    d -= g[4];
+  }
+  const g = segs[segs.length - 1]; return [g[2], g[3]];
+}
+function pathD(segs, frac) {
+  const total = segs.reduce((s, g) => s + g[4], 0);
+  let d = total * frac, out = `M${segs[0][0]} ${segs[0][1]}`;
+  for (const g of segs) {
+    if (d >= g[4]) { out += ` L${g[2]} ${g[3]}`; d -= g[4]; }
+    else { const k = d / g[4]; out += ` L${g[0] + (g[2] - g[0]) * k} ${g[1] + (g[3] - g[1]) * k}`; break; }
+  }
+  return out;
+}
+
+const svg = $('map');
+let layerEdges, layerNodes, layerFx;
+function drawBase() {
+  svg.innerHTML = '';
+  const z = el('g', {}, svg);
+  el('rect', { x: 8, y: 40, width: 196, height: 590, rx: 12, fill: 'var(--zone-ext)', stroke: 'var(--line)' }, z);
+  el('text', { x: 20, y: 62, 'font-size': 12, 'font-weight': 600, fill: 'var(--muted)' }, z, 'End User (Browser)');
+
+  el('rect', { x: 218, y: 14, width: 256, height: 616, rx: 12, fill: 'var(--zone-org-a)', stroke: 'var(--blue)', 'stroke-dasharray': '5 4', 'stroke-width': 1 }, z);
+  el('text', { x: 230, y: 36, 'font-size': 12, 'font-weight': 600, fill: 'var(--blue)' }, z, 'ORG A: sadasystems.com');
+  el('text', { x: 230, y: 52, 'font-size': 10.5, fill: 'var(--muted)' }, z, 'sada-genai-preview (us) — Licensed GE');
+
+  el('rect', { x: 492, y: 14, width: 530, height: 616, rx: 12, fill: 'var(--zone-org-b)', stroke: 'var(--purple)', 'stroke-dasharray': '5 4', 'stroke-width': 1 }, z);
+  el('text', { x: 506, y: 36, 'font-size': 12, 'font-weight': 600, fill: 'var(--purple)' }, z, 'ORG B: geagent-sasfar-ooc (us-central1)');
+  el('text', { x: 506, y: 52, 'font-size': 10.5, fill: 'var(--muted)' }, z, 'Agent Engine, Cloud Run A2A, Auth Broker & Agent Registry');
+
+  el('rect', { x: 1038, y: 40, width: 214, height: 590, rx: 12, fill: 'var(--zone-ext)', stroke: 'var(--line)' }, z);
+  el('text', { x: 1050, y: 62, 'font-size': 12, 'font-weight': 600, fill: 'var(--muted)' }, z, 'External MCP & GitHub');
+
+  const se = el('g', { opacity: 0.38 }, svg);
+  STATIC_EDGES.forEach(([a, b]) => el('path', { d: pathD(route(a, b), 1), fill: 'none', stroke: 'var(--line)', 'stroke-width': 1.1 }, se));
+  layerEdges = el('g', {}, svg);
+  layerNodes = el('g', {}, svg);
+  layerFx = el('g', {}, svg);
+  Object.entries(NODES).forEach(([id, n]) => {
+    const g = el('g', { id: 'n-' + id }, layerNodes);
+    el('rect', { x: n.x - NW / 2, y: n.y - NH / 2, width: NW, height: NH, rx: 9, fill: 'var(--panel)', stroke: 'var(--gray)', 'stroke-width': 0.9 }, g);
+    el('text', { x: n.x, y: n.y - 5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: 'var(--text)' }, g, n.name);
+    el('text', { x: n.x, y: n.y + 13, 'text-anchor': 'middle', 'font-size': 10.2, fill: 'var(--muted)' }, g, n.sub);
+  });
+}
+
+function drawUpTo(upTo) {
+  layerEdges.innerHTML = ''; layerFx.innerHTML = '';
+  const st = {};
+  for (let i = 0; i <= upTo; i++) {
+    const s = steps[i];
+    st[s.f] = st[s.f] || 'used'; st[s.t] = st[s.t] || 'used';
+    if (s.kind === 'deny') st[s.t] = 'deny';
+    if (s.f === s.t) continue;
+    const segs = route(s.f, s.t);
+    el('path', { d: pathD(segs, 1), fill: 'none', stroke: COLORS[s.kind], 'stroke-width': i === upTo ? 2.8 : 1.7, opacity: i === upTo ? 1 : 0.78, 'stroke-linecap': 'round' }, layerEdges);
+    const [ex, ey] = pointAt(segs, 1), g = segs[segs.length - 1];
+    const ang = Math.atan2(g[3] - g[1], g[2] - g[0]);
+    const bx = ex - Math.cos(ang) * (NW / 2 * Math.abs(Math.cos(ang)) + NH / 2 * Math.abs(Math.sin(ang)) + 2);
+    const by = ey - Math.sin(ang) * (NW / 2 * Math.abs(Math.cos(ang)) + NH / 2 * Math.abs(Math.sin(ang)) + 2);
+    const tip = (a, r) => `${bx - Math.cos(ang + a) * r} ${by - Math.sin(ang + a) * r}`;
+    el('path', { d: `M${tip(0.5, 9)} L${bx} ${by} L${tip(-0.5, 9)}`, fill: 'none', stroke: COLORS[s.kind], 'stroke-width': 1.9, 'stroke-linecap': 'round' }, layerEdges);
+  }
+  Object.keys(NODES).forEach(id => {
+    const r = document.querySelector(`#n-${id} rect`), s = st[id];
+    r.setAttribute('stroke', s === 'deny' ? 'var(--red)' : s ? 'var(--purple)' : 'var(--gray)');
+    r.setAttribute('stroke-width', s === 'deny' ? 2.5 : s ? 1.6 : 0.9);
+    document.querySelector(`#n-${id}`).setAttribute('opacity', Object.keys(st).length && !s ? 0.5 : 1);
+  });
+  for (let i = 0; i <= upTo; i++) {
+    const s = steps[i];
+    if (s.kind === 'deny' || s.kind === 'fix') {
+      const n = NODES[s.t], g = el('g', {}, layerFx);
+      const w = Math.max(122, s.label.length * 6.4 + 16);
+      el('rect', { x: n.x - w / 2, y: n.y - NH / 2 - 24, width: w, height: 20, rx: 10, fill: COLORS[s.kind] }, g);
+      el('text', { x: n.x, y: n.y - NH / 2 - 10, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 600, fill: '#fff' }, g, s.label);
+    }
+  }
+}
+
+const speed = () => parseFloat($('speed').value) || 1;
+function packet(i, done) {
+  const my = ++animTok, s = steps[i], dur = (s.f === s.t ? 950 : 1350) / speed(), t0 = performance.now();
+  const pk = el('g', {}, svg);
+  const w = Math.max(78, s.label.length * 6.3 + 20);
+  el('rect', { x: -w / 2, y: -12, width: w, height: 24, rx: 12, fill: COLORS[s.kind] }, pk);
+  el('text', { x: 0, y: 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: '#fff' }, pk, s.label);
+  const segs = s.f === s.t ? null : route(s.f, s.t);
+  function frame(now) {
+    if (my !== animTok) { pk.remove(); return; }
+    const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    drawUpTo(i - 1 < 0 ? -1 : i - 1);
+    if (segs) {
+      el('path', { d: pathD(segs, e), fill: 'none', stroke: COLORS[s.kind], 'stroke-width': 3.2, 'stroke-linecap': 'round' }, layerEdges);
+      const [x, y] = pointAt(segs, e);
+      pk.setAttribute('transform', `translate(${x},${y - 16})`);
+    } else {
+      const n = NODES[s.f];
+      pk.setAttribute('transform', `translate(${n.x},${n.y - NH / 2 - 16 - 10 * Math.sin(Math.PI * e)})`);
+    }
+    pk.setAttribute('opacity', k > .9 ? (1 - k) / .1 : 1);
+    if (k < 1) requestAnimationFrame(frame); else { pk.remove(); drawUpTo(i); done && done(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+function show(i, anim) {
+  clearTimeout(dwell); animTok++;
+  if (i < 0) { cur = -1; drawUpTo(-1); return; }
+  cur = i; const s = steps[i];
+  $('stepNum').textContent = `Step ${i + 1} of ${steps.length}`;
+  $('stepTitle').textContent = s.title;
+  $('stepDetail').innerHTML = s.detail;
+  $('stepCarry').innerHTML = s.carry ? `<span class="carry" style="border-color:${COLORS[s.kind]};color:${COLORS[s.kind]}">${s.carry}</span>` : '';
+  $('stepNote').innerHTML = s.note ? `<div class="note">${s.note}</div>` : '';
+  $('progress').textContent = `Step ${i + 1} / ${steps.length}`;
+  Array.from($('log').children).forEach((li, j) => {
+    li.className = j === i ? 'cur' : (j < i ? 'done' : '');
+    if (steps[j].kind === 'deny' && j <= i) li.classList.add('deny');
+  });
+  const o = $('outcome');
+  if (i === steps.length - 1) { o.textContent = outcome[0]; o.className = 'pill ' + outcome[1]; }
+  else { o.textContent = 'Running...'; o.className = 'pill'; }
+  const after = () => { if (playing && cur < steps.length - 1) dwell = setTimeout(() => show(cur + 1, true), 1150 / speed()); else if (cur === steps.length - 1) { playing = false; setPlay(); } };
+  if (anim) packet(i, after); else { drawUpTo(i); after(); }
+}
+
+function setPlay() { $('play').textContent = playing ? 'Pause' : 'Play'; }
+function togglePlay() {
+  if (!steps.length && activePreset) return runScenario(activePreset);
+  if (!steps.length) return runScenario(SCENARIOS[0]);
+  playing = !playing; setPlay(); clearTimeout(dwell);
+  if (playing) { if (cur >= steps.length - 1) show(0, true); else show(cur + 1, true); }
+}
+function next() { playing = false; setPlay(); if (cur < steps.length - 1) show(cur + 1, true); }
+function prev() { playing = false; setPlay(); show(cur - 1, false); }
+function runCurrent() { runScenario(activePreset || SCENARIOS[0]); }
+function runScenario(sc) {
+  activePreset = sc;
+  Array.from($('presets').querySelectorAll('button')).forEach(b => b.classList.toggle('active', b.dataset.id === sc.id));
+  steps = sc.steps; outcome = sc.outcome;
+  $('scenarioText').textContent = outcome[2];
+  $('log').innerHTML = steps.map((s, j) => `<li onclick="playing=false;setPlay();show(${j},true)"><span class="n">${j + 1}</span><span>${s.title}</span></li>`).join('');
+  drawBase(); playing = true; setPlay(); show(0, true);
+}
+
+$('speed').addEventListener('input', e => $('speedv').textContent = e.target.value + 'x');
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  if (e.key === 'ArrowRight') next();
+  if (e.key === 'ArrowLeft') prev();
+});
+
+SCENARIOS.forEach(sc => {
+  const b = document.createElement('button');
+  b.textContent = sc.name; b.dataset.id = sc.id; b.className = sc.cls;
+  b.onclick = () => runScenario(sc);
+  $('presets').appendChild(b);
+});
+
+drawBase();
+runScenario(SCENARIOS[0]);
+</script>
+</body>
+</html>
