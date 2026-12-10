@@ -1,6 +1,7 @@
 # FDE-Agents: End-to-End GCP Agent Identity, Gateway, MCP & Eval Test Bed
 
 > **Google Cloud Project:** `geagent-sasfar-ooc` (`172882039333`) &bull; **Region:** `us-central1`  
+> **Live Cloud Run Animations Hub (IAP Protected, `#1..#11`):** [`https://fde-agents-animations-172882039333.us-central1.run.app/#1`](https://fde-agents-animations-172882039333.us-central1.run.app/#1)  
 > **Cross-Org Gemini Enterprise Simulator (Failures, Fixes & Passing Flows):** [`docs/cross_org_ge_simulator.html`](docs/cross_org_ge_simulator.html)  
 > **Cross-Org Gemini Enterprise Architecture & Troubleshooting:** [`docs/cross_org_ge_architecture.md`](docs/cross_org_ge_architecture.md)  
 > **Animation Architecture Test bed (Unified End-to-End Simulator):** [`docs/animation_architecture_test_bed.html`](docs/animation_architecture_test_bed.html)  
