@@ -84,6 +84,21 @@ step_animations() {
     --region="$REGION" \
     --project="$PROJECT_ID" \
     --quiet
+
+  for dom in "domain:insight.com" "domain:sadasystems.com"; do
+    gcloud iap web add-iam-policy-binding \
+      --resource-type=cloud-run \
+      --service=fde-agents-animations \
+      --region="$REGION" \
+      --project="$PROJECT_ID" \
+      --member="$dom" \
+      --role="roles/iap.httpsResourceAccessor" --quiet >/dev/null
+    gcloud run services add-iam-policy-binding fde-agents-animations \
+      --region="$REGION" \
+      --project="$PROJECT_ID" \
+      --member="$dom" \
+      --role="roles/run.invoker" --quiet >/dev/null
+  done
   echo "Animations Hub Live URL: https://fde-agents-animations-${PROJECT_NUMBER}.${REGION}.run.app/#12"
 }
 
