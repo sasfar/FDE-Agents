@@ -1,0 +1,6 @@
+forecast_id,account_id,opportunity_id,baseline_arr_usd,ai_recommended_arr_usd,risk_category,recommended_action,updated_by_agent,updated_at
+FC-001,ACC-1001,OPP-5001,1250000,1500000,LOW_RISK_EXPANSION,Propose +20% seat & DBU expansion bundle based on 118.3% utilization,seed-init,2026-12-10T12:00:00Z
+FC-002,ACC-1002,OPP-5002,480000,360000,CRITICAL_CHURN_RISK,Deploy FDE latency fix for CASE-9002 before renewal close,seed-init,2026-12-10T12:00:00Z
+FC-003,ACC-1003,OPP-5003,2400000,2650000,LOW_RISK_EXPANSION,Attach SDP & Model Armor governance add-on to close Strategic tier,seed-init,2026-12-10T12:00:00Z
+FC-004,ACC-1004,OPP-5004,195000,195000,MEDIUM_RISK,Complete holiday auto-scaling POC,seed-init,2026-12-10T12:00:00Z
+FC-005,ACC-1005,OPP-5005,820000,900000,LOW_RISK_EXPANSION,Upsell 100 additional seats post-onboarding,seed-init,2026-12-10T12:00:00Z

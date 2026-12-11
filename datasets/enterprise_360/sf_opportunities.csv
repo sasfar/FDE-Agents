@@ -1,0 +1,6 @@
+opportunity_id,account_id,deal_name,stage,amount_usd,close_date,owner_email,next_step
+OPP-5001,ACC-1001,Acme Global - Enterprise AI Lakehouse Expansion,Negotiation/Review,1250000,2026-12-28,asfar.shah@sada.com,Finalize multi-year committed use discount
+OPP-5002,ACC-1002,Northwind BioTech - Genomics Compute Renewal,Proposal/Price Quote,480000,2026-12-20,asfar.shah@sada.com,Executive sponsor review on churn mitigation
+OPP-5003,ACC-1003,Globex Financial - Zero-Trust Agent Platform,Value Proposition,2400000,2027-01-15,asfar.shah@sada.com,Complete security & SDP compliance sign-off
+OPP-5004,ACC-1004,Initech Retail - Holiday Peak Auto-Scaling,Qualification,195000,2027-01-30,asfar.shah@sada.com,Technical discovery workshop
+OPP-5005,ACC-1005,Soylent Logistics - Fleet Telemetry Upgrade,Closed Won,820000,2026-11-30,asfar.shah@sada.com,Onboarding kickoff

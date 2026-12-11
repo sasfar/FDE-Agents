@@ -1,0 +1,6 @@
+account_id,account_name,active_seats,licensed_seats,seat_utilization_pct,monthly_dbu_compute_units,avg_query_latency_ms,p99_error_rate_pct,ml_churn_risk_score,expansion_signal,last_synced_date
+ACC-1001,Acme Global Corp,1420,1200,118.3,485000,310.5,0.12,0.08,STRONG_UPSELL_OVERAGE,2026-12-10
+ACC-1002,Northwind BioTech,145,400,36.3,42000,1890.0,4.85,0.84,HIGH_CHURN_RISK,2026-12-10
+ACC-1003,Globex Financial,2850,3000,95.0,910000,245.0,0.05,0.11,READY_FOR_TIER_UPGRADE,2026-12-10
+ACC-1004,Initech Retail,180,250,72.0,68000,420.0,0.40,0.29,STEADY_ADOPTION,2026-12-10
+ACC-1005,Soylent Logistics,610,600,101.7,215000,290.0,0.18,0.14,HEALTHY_EXPANSION,2026-12-10

@@ -1,0 +1,6 @@
+account_id,account_name,industry,tier,annual_revenue_usd,primary_contact_name,primary_contact_email,primary_contact_phone,tax_ssn_ref
+ACC-1001,Acme Global Corp,Manufacturing,Enterprise,1450000000,Elena Rostova,elena.rostova@acmeglobal.example,415-555-0142,123-45-6789
+ACC-1002,Northwind BioTech,Life Sciences,Enterprise,680000000,Marcus Vance,m.vance@northwindbio.example,617-555-0198,987-65-4320
+ACC-1003,Globex Financial,Financial Services,Strategic,4200000000,Priya Nair,priya.nair@globexfin.example,212-555-0115,456-78-9012
+ACC-1004,Initech Retail,Retail & eCommerce,Mid-Market,210000000,David Kim,dkim@initechretail.example,312-555-0177,321-54-9870
+ACC-1005,Soylent Logistics,Supply Chain,Enterprise,950000000,Sarah Jenkins,sjenkins@soylentlog.example,206-555-0163,654-32-1098

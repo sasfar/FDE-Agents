@@ -159,7 +159,8 @@ const SLIDES = [
   { num: 8, cat: "Deep Dive", title: "Google Cloud VPC Topology Animation", sub: "VPC subnet, proxy-only subnet (10.10.1.0/24), SWP (10.10.0.40:80), and Direct VPC Egress", file: "/docs/gcp_vpc_topology_animation.html" },
   { num: 9, cat: "Auth & v1", title: "GitHub 3-Legged OAuth (3LO) Flow Animation", sub: "Per-user 3LO consent, PKCE/code exchange, Broker vaulting, and Railway MCP execution", file: "/docs/github_3lo_flow_animation.html" },
   { num: 10, cat: "Auth & v1", title: "Test Bed Simulator v1", sub: "Original interactive auth & gateway simulator", file: "/docs/test_bed_simulator.html" },
-  { num: 11, cat: "Auth & v1", title: "Test Bed Architecture Reference Diagram", sub: "Static HTML/SVG architecture overview", file: "/docs/test_bed_architecture.html" }
+  { num: 11, cat: "Auth & v1", title: "Test Bed Architecture Reference Diagram", sub: "Static HTML/SVG architecture overview", file: "/docs/test_bed_architecture.html" },
+  { num: 12, cat: "Core Flows", title: "Multi-Agent ADK Customer 360 & Closed-Loop RevOps", sub: "Step-by-step call commentary: ADK Coordinator -> BQ Sub-Agent + External MCP Sub-Agent (Salesforce + Databricks)", file: "/docs/adk_enterprise_360_animation.html" }
 ];
 
 let cur = 0;
@@ -225,7 +226,7 @@ go(initN >= 1 && initN <= SLIDES.length ? initN - 1 : 0);
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "slides": 11}
+    return {"status": "ok", "slides": 12}
 
 
 @app.get("/", response_class=HTMLResponse)

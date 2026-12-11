@@ -91,6 +91,98 @@
           }
         }
       }
+    },
+    {
+      "name": "sf_get_account",
+      "description": "Get Salesforce Enterprise 360 account profile (industry, tier, ARR, primary contact, and tax/SSN reference).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "Account ID (e.g. ACC-1001 .. ACC-1005)"
+          },
+          "redact_pii": {
+            "type": "boolean",
+            "description": "If true, masks email, phone, and SSN fields before returning"
+          }
+        },
+        "required": ["account_id"]
+      }
+    },
+    {
+      "name": "sf_list_opportunities",
+      "description": "List Salesforce opportunities, optionally filtered by account_id or deal stage.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "Optional Account ID filter (e.g. ACC-1001)"
+          },
+          "stage": {
+            "type": "string",
+            "description": "Optional stage filter (e.g. Negotiation/Review, Proposal/Price Quote)"
+          }
+        }
+      }
+    },
+    {
+      "name": "sf_update_deal_stage",
+      "description": "WRITE tool: Update a Salesforce opportunity's deal stage, next_step, or amount_usd.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "opportunity_id": {
+            "type": "string",
+            "description": "Opportunity ID (e.g. OPP-5001 .. OPP-5005)"
+          },
+          "new_stage": {
+            "type": "string",
+            "description": "Updated deal stage (e.g. Closed Won, Negotiation/Review, Executive Escalation)"
+          },
+          "next_step": {
+            "type": "string",
+            "description": "Updated next step action item"
+          },
+          "amount_usd": {
+            "type": "number",
+            "description": "Optional updated ARR amount in USD"
+          }
+        },
+        "required": ["opportunity_id", "new_stage"]
+      }
+    },
+    {
+      "name": "sf_get_case",
+      "description": "Get Salesforce support case details by case_id (CASE-9001..CASE-9004) or list cases for an account_id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "description": "Case ID (e.g. CASE-9001 .. CASE-9004)"
+          },
+          "account_id": {
+            "type": "string",
+            "description": "Optional Account ID to list all cases for that customer"
+          }
+        }
+      }
+    },
+    {
+      "name": "dbx_get_lakehouse_metrics",
+      "description": "Get Databricks Lakehouse telemetry (active/licensed seats, utilization %, monthly DBU compute, query latency, ML churn risk score, and expansion signal) for an account.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "Account ID (e.g. ACC-1001 .. ACC-1005) or 'ALL'"
+          }
+        },
+        "required": ["account_id"]
+      }
     }
   ]
 }
