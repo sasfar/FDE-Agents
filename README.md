@@ -1,13 +1,14 @@
 # FDE-Agents: End-to-End GCP Agent Identity, Gateway, MCP & Eval Test Bed
 
-> **Google Cloud Project:** `geagent-sasfar-ooc` (`172882039333`) &bull; **Region:** `us-central1`  
-> **Live Cloud Run Animations Hub (IAP Protected, `#1..#11`):** [`https://fde-agents-animations-172882039333.us-central1.run.app/#1`](https://fde-agents-animations-172882039333.us-central1.run.app/#1)  
-> **Cross-Org Gemini Enterprise Simulator (Failures, Fixes & Passing Flows):** [`docs/cross_org_ge_simulator.html`](docs/cross_org_ge_simulator.html)  
-> **Cross-Org Gemini Enterprise Architecture & Troubleshooting:** [`docs/cross_org_ge_architecture.md`](docs/cross_org_ge_architecture.md)  
-> **Animation Architecture Test bed (Unified End-to-End Simulator):** [`docs/animation_architecture_test_bed.html`](docs/animation_architecture_test_bed.html)  
-> **Interactive Flow 1 vs. Flow 2 Topology Animation:** [`docs/flow1_flow2_topology_animation.html`](docs/flow1_flow2_topology_animation.html)  
-> **Interactive Simulator v2 (SWP, PSC, Agent Engine, Memory Bank):** [`docs/test_bed_simulator_v2.html`](docs/test_bed_simulator_v2.html)  
-> **Interactive VPC Topology Animation:** [`docs/gcp_vpc_topology_animation.html`](docs/gcp_vpc_topology_animation.html)  
+> **Google Cloud Project:** `geagent-sasfar-ooc` (`172882039333`) &bull; **Cross-Org GE Project:** `sada-genai-preview` (`944613841360`, `us`) &bull; **Region:** `us-central1`  
+> **Live Cloud Run Animations Hub (IAP Protected, `#1..#12`):** [`https://fde-agents-animations-172882039333.us-central1.run.app/#12`](https://fde-agents-animations-172882039333.us-central1.run.app/#12) &bull; **Animations Catalog & Guide:** [`animations_hub/README.md`](animations_hub/README.md)  
+> **End-to-End Enterprise 360, Multi-Agent ADK, Cross-Org GE & Security Simulator (`#12`):** [`docs/adk_enterprise_360_animation.html`](docs/adk_enterprise_360_animation.html) &bull; **Architecture Doc:** [`docs/enterprise_360_architecture.md`](docs/enterprise_360_architecture.md)  
+> **One-Command Deployment & Verification Script:** [`./deploy_enterprise_360.sh`](deploy_enterprise_360.sh)  
+> **Cross-Org Gemini Enterprise Simulator (Failures, Fixes & Passing Flows, `#2`):** [`docs/cross_org_ge_simulator.html`](docs/cross_org_ge_simulator.html) &bull; [`docs/cross_org_ge_architecture.md`](docs/cross_org_ge_architecture.md)  
+> **Animation Architecture Test bed (Unified End-to-End Simulator, `#1`):** [`docs/animation_architecture_test_bed.html`](docs/animation_architecture_test_bed.html)  
+> **Interactive Flow 1 vs. Flow 2 Topology Animation (`#3`):** [`docs/flow1_flow2_topology_animation.html`](docs/flow1_flow2_topology_animation.html)  
+> **Interactive Simulator v2 (SWP, PSC, Agent Engine, Memory Bank, `#4`):** [`docs/test_bed_simulator_v2.html`](docs/test_bed_simulator_v2.html)  
+> **Interactive VPC Topology Animation (`#8`):** [`docs/gcp_vpc_topology_animation.html`](docs/gcp_vpc_topology_animation.html)  
 > **Full Architecture Reference:** [`docs/test_bed_architecture.md`](docs/test_bed_architecture.md) &bull; **GTA 6 Harness Guide:** [`gta_eval_harness/README.md`](gta_eval_harness/README.md)
 
 ---
@@ -104,4 +105,20 @@ Regex tokenization (`re.findall(r"[a-z0-9]+", ...)`) in `_retrieve_kb_context` r
 
 # Vertex AI Agent Engine Memory Bank isolation
 .venv/bin/python eval_memory_bank.py
+
+# Enterprise 360: Seed BigQuery, Run Multi-Agent ADK RevOps, Security Suite (5/5), and Deploy Animations
+./deploy_enterprise_360.sh status
+./deploy_enterprise_360.sh adk-demo
+./deploy_enterprise_360.sh security
 ```
+
+---
+
+## 7. Enterprise Customer 360 & Multi-Agent ADK (Phases 1–5)
+
+See [`docs/enterprise_360_architecture.md`](docs/enterprise_360_architecture.md) and [`animations_hub/README.md`](animations_hub/README.md) for the complete guide to the 5-Phase Enterprise 360 extension:
+- **BigQuery Data Warehouse (`geagent-sasfar-ooc.fde_enterprise_dw`):** `product_usage_telemetry` & `deal_forecasts` ([`datasets/enterprise_360/`](datasets/enterprise_360/)).
+- **External Railway MCP Server (`11 Tools`):** GitHub 3LO (`gh_*`) + Salesforce CRM (`sf_get_account`, `sf_list_opportunities`, `sf_update_deal_stage`, `sf_get_case`) + Databricks Lakehouse (`dbx_get_lakehouse_metrics`), cataloged in Cloud Agent Registry (`railway-gh-mcp`).
+- **Multi-Agent ADK Package ([`adk_enterprise_360/`](adk_enterprise_360/)):** Root Coordinator (`fde_revops_coordinator`) orchestrating `bq_analytics_agent` and `external_mcp_crm_agent` with closed-loop write-backs.
+- **Enterprise Security Evaluation ([`eval_enterprise_security.py`](eval_enterprise_security.py)):** **`5/5 PASSED`** across Cloud DLP PII redaction (`CASE-9003`), Model Armor prompt-injection blocking (`CASE-9004`), ADK indirect injection defense, Zero-Trust Edge Auth (`401`), and BigQuery audit attribution.
+
