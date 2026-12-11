@@ -85,7 +85,11 @@ step_animations() {
     --project="$PROJECT_ID" \
     --quiet
 
-  for dom in "domain:insight.com" "domain:sadasystems.com"; do
+  for dom in "domain:insight.com" "domain:sadasystems.com" "user:asfar.shah@insight.com" "user:asfar.shah@sada.com"; do
+    gcloud iap web add-iam-policy-binding \
+      --project="$PROJECT_ID" \
+      --member="$dom" \
+      --role="roles/iap.httpsResourceAccessor" --quiet >/dev/null
     gcloud iap web add-iam-policy-binding \
       --resource-type=cloud-run \
       --service=fde-agents-animations \
