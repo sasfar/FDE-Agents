@@ -85,18 +85,15 @@ step_animations() {
     --project="$PROJECT_ID" \
     --quiet
 
-  for dom in "domain:insight.com" "domain:sadasystems.com" "user:asfar.shah@insight.com" "user:asfar.shah@sada.com"; do
-    gcloud iap web add-iam-policy-binding \
-      --project="$PROJECT_ID" \
-      --member="$dom" \
-      --role="roles/iap.httpsResourceAccessor" --quiet >/dev/null
-    gcloud iap web add-iam-policy-binding \
-      --resource-type=cloud-run \
-      --service=fde-agents-animations \
-      --region="$REGION" \
-      --project="$PROJECT_ID" \
-      --member="$dom" \
-      --role="roles/iap.httpsResourceAccessor" --quiet >/dev/null
+  "$PYTHON_BIN" -c '
+import subprocess, requests
+tok = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True).strip()
+headers = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json", "X-Goog-User-Project": "geagent-sasfar-ooc"}
+policy = {"policy": {"bindings": [{"role": "roles/iap.httpsResourceAccessor", "members": ["domain:insight.com", "domain:sadasystems.com", "user:asfar.shah@insight.com"]}]}}
+for res in ["projects/172882039333/iap_web", "projects/172882039333/iap_web/cloud_run-us-central1", "projects/172882039333/iap_web/cloud_run-us-central1/services/fde-agents-animations"]:
+    requests.post(f"https://iap.googleapis.com/v1/{res}:setIamPolicy", headers=headers, json=policy, timeout=15).raise_for_status()
+'
+  for dom in "domain:insight.com" "domain:sadasystems.com" "user:asfar.shah@insight.com"; do
     gcloud run services add-iam-policy-binding fde-agents-animations \
       --region="$REGION" \
       --project="$PROJECT_ID" \
