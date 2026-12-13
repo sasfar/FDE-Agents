@@ -50,7 +50,19 @@ def main():
     if deleted_agents == 0:
         print("1. No CX Agent named 'FDE Enterprise 360 CX Concierge' found (already clean).")
 
-    # 2. Delete Agent Search Data Store
+    # 2. Delete any auto-created Discovery Engine chat apps referencing DATA_STORE_ID, then delete Data Store
+    import time
+
+    base_de = f"https://{DS_LOCATION}-discoveryengine.googleapis.com/v1/projects/{PROJECT_ID}/locations/{DS_LOCATION}/collections/default_collection"
+    r_eng = requests.get(f"{base_de}/engines", headers=get_headers(), timeout=20)
+    if r_eng.status_code == 200:
+        for eng in r_eng.json().get("engines", []):
+            if DATA_STORE_ID in (eng.get("dataStoreIds") or []):
+                ename = eng["name"]
+                r_del_e = requests.delete(f"https://{DS_LOCATION}-discoveryengine.googleapis.com/v1/{ename}", headers=get_headers(), timeout=30)
+                print(f"2a. Deleted backing Discovery Engine app {ename} -> HTTP {r_del_e.status_code}")
+                time.sleep(5)
+
     ds_name = f"projects/{PROJECT_ID}/locations/{DS_LOCATION}/collections/default_collection/dataStores/{DATA_STORE_ID}"
     r_ds = requests.delete(
         f"https://{DS_LOCATION}-discoveryengine.googleapis.com/v1/{ds_name}",
@@ -58,11 +70,11 @@ def main():
         timeout=30,
     )
     if r_ds.status_code in (200, 202):
-        print(f"2. Deleted Agent Search Data Store {ds_name} -> HTTP {r_ds.status_code}")
+        print(f"2b. Deleted Agent Search Data Store {ds_name} -> HTTP {r_ds.status_code}")
     elif r_ds.status_code == 404:
-        print(f"2. Data Store {DATA_STORE_ID} not found (already clean).")
+        print(f"2b. Data Store {DATA_STORE_ID} not found (already clean).")
     else:
-        print(f"2. Data Store delete returned HTTP {r_ds.status_code}: {r_ds.text[:300]}")
+        print(f"2b. Data Store delete returned HTTP {r_ds.status_code}: {r_ds.text[:300]}")
 
     # 3. Delete GCS policy file
     res = subprocess.run(["gcloud", "storage", "rm", GCS_POLICY_URI, "--quiet"], capture_output=True, text=True)
