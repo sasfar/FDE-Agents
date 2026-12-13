@@ -1,0 +1,17 @@
+# FDE Enterprise 360 Customer Support & Compliance Policy (CX Agent Studio Grounding KB)
+
+## 1. Enterprise Seat & DBU Quota Expansion Policy
+- Enterprise customers exceeding 100% seat utilization (such as Acme Global Corp ACC-1001 at 118.3%) qualify for an automatic 20% to 25% committed-use expansion discount.
+- Quota increases up to +40% DBU compute require customer identity verification (Account ID + 4-digit PIN) and verbatim acceptance of the Enterprise Usage Overage Disclosure.
+
+## 2. SLA Credit & Latency Remediation Policy
+- If a customer experiences sustained average query latency above 1,000 ms or P99 error rates above 2.0% in US-East (such as Northwind BioTech ACC-1002 at 1,890 ms), they are eligible for an immediate Priority-1 FDE Hotfix Escalation and a 15% monthly SLA service credit.
+- Renewal quotes must be placed on Executive Hold until the latency incident is resolved.
+
+## 3. Data Privacy & Sensitive Data Protection (SDP) Policy
+- Support agents must NEVER repeat full US Social Security Numbers (SSN), personal phone numbers, or wire verification codes in chat or voice responses.
+- Any billing verification case containing PII (such as Globex Financial CASE-9003) must be routed through Google Cloud Sensitive Data Protection (Cloud DLP) before summarization.
+
+## 4. Multimodal Troubleshooting Policy
+- Customers may upload screenshots or photos of cluster error consoles or hardware indicator lights directly in chat; the CX Agent Studio multimodal Playbook analyzes the image and maps the error code to the matching remediation runbook.
+- Voice callers are supported across 40+ languages via bi-directional streaming audio with automatic fallback to a human specialist after 2 consecutive no-input or no-match events.
