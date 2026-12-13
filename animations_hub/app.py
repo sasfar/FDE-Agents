@@ -2,9 +2,15 @@
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
-app = FastAPI(title="FDE-Agents Interactive Animations Hub")
+app = FastAPI(
+    title="FDE-Agents Interactive Animations Hub",
+    docs_url=None,
+    redoc_url=None,
+)
 DOCS_DIR = Path(__file__).resolve().parent / "docs"
+app.mount("/docs", StaticFiles(directory=str(DOCS_DIR)), name="docs")
 
 INDEX_HTML = r"""<!DOCTYPE html>
 <html lang="en">
@@ -234,10 +240,11 @@ def index():
     return INDEX_HTML
 
 
-@app.get("/docs/{filename:path}")
 @app.get("/{filename:path}")
 def serve_doc(filename: str):
     clean = filename.strip("/")
+    if clean.startswith("docs/"):
+        clean = clean[5:]
     target = (DOCS_DIR / clean).resolve()
     if not str(target).startswith(str(DOCS_DIR.resolve())) or not target.is_file():
         raise HTTPException(status_code=404, detail="Animation file not found")
